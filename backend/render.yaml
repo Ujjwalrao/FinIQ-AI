@@ -1,0 +1,25 @@
+# render.yaml — Render.com deployment blueprint for the FinIQ backend.
+#
+# Usage: push this repo to GitHub, then on Render.com choose
+# "New +" -> "Blueprint" and point it at this repo. Render reads this file
+# automatically and provisions the service below.
+#
+# Manual alternative (without a Blueprint): create a "Web Service" by hand and
+# set Build Command / Start Command / Root Directory to match what's below.
+
+services:
+  - type: web
+    name: finiq-backend
+    runtime: python
+    plan: free
+    region: oregon            # pick the region closest to you; free tier available in most
+    rootDir: backend
+    buildCommand: "pip install -r requirements.txt && python models/scripts/train_all.py"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: FRONTEND_URL
+        sync: false           # set this manually in the Render dashboard to your Vercel URL,
+                               # e.g. https://finiq.vercel.app — see DEPLOYMENT.md
+    healthCheckPath: /health
